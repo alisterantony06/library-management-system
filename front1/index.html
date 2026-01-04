@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Library Management</title>
+</head>
+<body>
+
+<h2>Add Book</h2>
+
+<input id="title" placeholder="Book Title">
+<br><br>
+
+<input id="author" placeholder="Author Name">
+<br><br>
+
+<button onclick="addBook()">Add Book</button>
+
+<hr>
+
+<h2>Books in Library</h2>
+<ul id="bookList"></ul>
+
+<script>
+function addBook() {
+  fetch("http://localhost:3000/add-book", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      title: title.value,
+      author: author.value
+    })
+  }).then(() => {
+    alert("Book Added");
+    loadBooks();
+  });
+}
+
+function deleteBook(id) {
+  fetch("http://localhost:3000/delete-book/" + id, {
+    method: "DELETE"
+  }).then(() => loadBooks());
+}
+
+function updateBook(id) {
+  const newTitle = prompt("Enter new title");
+  const newAuthor = prompt("Enter new author");
+
+  fetch("http://localhost:3000/update-book/" + id, {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      title: newTitle,
+      author: newAuthor
+    })
+  }).then(() => loadBooks());
+}
+
+function loadBooks() {
+  fetch("http://localhost:3000/books")
+    .then(res => res.json())
+    .then(data => {
+      bookList.innerHTML = "";
+      data.forEach(book => {
+        bookList.innerHTML += `
+          <li>
+            ${book.title} - ${book.author}
+            <button onclick="updateBook(${book.id})">✏️ Edit</button>
+            <button onclick="deleteBook(${book.id})">🗑 Delete</button>
+          </li>
+        `;
+      });
+    });
+}
+
+loadBooks();
+</script>
+
+
+</body>
+</html>
